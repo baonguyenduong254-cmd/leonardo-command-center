@@ -2,7 +2,7 @@
 
 Công cụ Windows để cài **Command Center** vào Antigravity App và tự chỉnh màu, ảnh nền, CSS, logo trong ứng dụng và icon lối tắt trên Desktop. Mở `Run.bat` để dùng giao diện tiếng Việt.
 
-Repo chỉ chứa mã nguồn và công cụ cài đặt. Bạn tự chọn ảnh, icon, CSS và tự thêm các hồ sơ CLI muốn sử dụng.
+Repo gồm mã nguồn, công cụ cài đặt và tài liệu. Bạn tự chọn ảnh, icon, CSS và tự thêm các hồ sơ CLI muốn sử dụng.
 
 ## 1. Chuẩn bị
 
@@ -73,3 +73,9 @@ Hồ sơ mới bắt đầu trống. Bạn tự đăng nhập qua công cụ c�
 | Hồ sơ báo thiếu CLI hoặc chưa đăng nhập | Kiểm tra đường dẫn trong **Edit**, hoàn tất **Sign In** nếu cần và bấm **Refresh**. |
 | Không thấy ảnh nền, màu hoặc icon mới | Kiểm tra định dạng tệp, vị trí ảnh trên máy và phần trăm hiển thị. Bấm **Lưu tùy biến**, đóng phiên Antigravity hiện tại và mở từ nút tùy biến hoặc lối tắt mới. |
 | Giao diện không đổi sau khi Antigravity cập nhật | Mở lại công cụ để áp dụng với bản App đang dùng. Nếu bản mới đổi cấu trúc giao diện, mở bằng lối tắt chính thức để dùng giao diện gốc. |
+
+## Mời mình ly cà phê ☕
+
+Nếu công cụ giúp bạn tiết kiệm thời gian, bạn có thể quét mã VietQR bên dưới để mời mình một ly cà phê. Cảm ơn bạn đã dùng thử!
+
+<a href="docs/donate-qr.png"><img src="docs/donate-qr.png" width="380" alt="Mã VietQR ủng hộ dự án qua Vietcombank"></a>

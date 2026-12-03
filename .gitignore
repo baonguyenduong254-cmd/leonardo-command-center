@@ -10,6 +10,7 @@ dist/
 *.exe
 *.ico
 *.png
+!/docs/donate-qr.png
 *.webp
 *.jpg
 *.jpeg
