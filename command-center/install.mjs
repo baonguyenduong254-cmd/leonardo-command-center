@@ -53,10 +53,10 @@ async function readAsset(file, extensions, maxBytes) {
 async function stageRelease(directory, flags) {
   const manifest = {
     name: slug,
-    displayName: 'Command Center',
+    displayName: 'Leonardo Command Hub for Antigravity',
     version: '2.1.0',
     description: 'Manage local AI profiles, view status and usage, and compose tasks in Antigravity.',
-    suggestedPrompts: ['Open Command Center'],
+    suggestedPrompts: ['Open Leonardo Command Hub for Antigravity'],
   };
   const logo = await readAsset(flags['plugin-icon'], ['.png'], 4 * 1048576);
   if (logo) {
@@ -116,14 +116,14 @@ async function cli() {
   const requestedParent = path.dirname(path.normalize(target));
   if (command === 'install') await fs.mkdir(requestedParent, { recursive: true });
   if (!await existing(requestedParent)) {
-    console.log('Chưa cài Command Center.');
+    console.log('Chưa cài Command Hub.');
     return;
   }
   const parent = await fs.realpath(requestedParent);
   const directory = path.join(parent, slug);
   const current = await checkInstall(directory);
   if (command === 'status' || (command === 'uninstall' && !current)) {
-    console.log(current ? 'Đã cài Command Center.' : 'Chưa cài Command Center.');
+    console.log(current ? 'Đã cài Command Hub.' : 'Chưa cài Command Hub.');
     return;
   }
 
@@ -132,7 +132,7 @@ async function cli() {
   try {
     if (command === 'uninstall') {
       await fs.rename(directory, previous);
-      console.log('Đã gỡ plugin Command Center. Dữ liệu hồ sơ vẫn nằm trong thư mục dữ liệu riêng.');
+      console.log('Đã gỡ plugin Command Hub. Dữ liệu hồ sơ vẫn nằm trong thư mục dữ liệu riêng.');
       return;
     }
 
@@ -153,7 +153,7 @@ async function cli() {
       throw error;
     }
     if (await existing(previous)) await fs.rename(previous, path.join(temporary, 'superseded'));
-    console.log('Đã cài Command Center. Khởi động lại Antigravity để tải plugin.');
+    console.log('Đã cài Command Hub. Khởi động lại Antigravity để tải plugin.');
   } finally {
     if (command === 'uninstall' || !await existing(previous)) {
       await fs.rm(temporary, { recursive: true, force: true });

@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "leonardo_command_hub": {
+      "command": "node",
+      "cwd": ".",
+      "args": [
+        "server.cjs"
+      ],
+      "startup_timeout_sec": 20,
+      "tool_timeout_sec": 240
+    }
+  }
+}

@@ -37,7 +37,7 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Command Center</title>
+<title>Leonardo Command Hub for Antigravity</title>
 <style>${css}</style>
 <!-- CUSTOM_CSS -->
 </head>
@@ -49,4 +49,4 @@ const html = `<!doctype html>
 `;
 
 await fs.writeFile(path.join(output, 'dashboard.html'), html);
-console.log('Đã tạo bản Command Center trong thư mục dist.');
+console.log('Đã tạo bản Command Hub trong thư mục dist.');

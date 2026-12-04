@@ -45,7 +45,7 @@ $shell.Controls.Add($runtime, 0, 1)
 $tabs = New-Object Windows.Forms.TabControl
 $tabs.Dock = 'Fill'
 $shell.Controls.Add($tabs, 0, 2)
-$commandTab = New-Object Windows.Forms.TabPage('Command Center')
+$commandTab = New-Object Windows.Forms.TabPage('Command Hub')
 $themeTab = New-Object Windows.Forms.TabPage('Giao diện và icon')
 $tabs.TabPages.AddRange(@($commandTab, $themeTab))
 
@@ -145,14 +145,14 @@ function New-ButtonRow($Page, $Buttons) {
 }
 
 $commandPage = New-Page $commandTab
-Add-Description $commandPage 'Cài bảng điều khiển vào Antigravity App. Sau khi cài, mở Plugins → Command Center trong thanh bên.'
+Add-Description $commandPage 'Cài bảng điều khiển vào Antigravity App. Sau khi cài, mở Plugins → Command Hub trong thanh bên.'
 $installRuntime = New-Button 'Cài Node.js'
-$installPlugin = New-Button 'Cài / cập nhật Command Center'
-$removePlugin = New-Button 'Gỡ Command Center'
+$installPlugin = New-Button 'Cài / cập nhật Command Hub'
+$removePlugin = New-Button 'Gỡ Command Hub'
 New-ButtonRow $commandPage @($installRuntime, $installPlugin, $removePlugin)
-Add-Description $commandPage 'Có thể dùng CSS và logo riêng cho Command Center. Các lựa chọn này sẽ áp dụng khi cài hoặc cập nhật.'
-Add-Field $commandPage 'DashboardCss' 'CSS cho Command Center' 'Tệp CSS (*.css)|*.css'
-Add-Field $commandPage 'PluginIcon' 'Logo Command Center' 'Ảnh PNG (*.png)|*.png'
+Add-Description $commandPage 'Có thể dùng CSS và logo riêng cho Command Hub. Các lựa chọn này sẽ áp dụng khi cài hoặc cập nhật.'
+Add-Field $commandPage 'DashboardCss' 'CSS cho Command Hub' 'Tệp CSS (*.css)|*.css'
+Add-Field $commandPage 'PluginIcon' 'Logo Command Hub' 'Ảnh PNG (*.png)|*.png'
 $log = New-Object Windows.Forms.TextBox
 $log.Multiline = $true
 $log.ReadOnly = $true
@@ -198,7 +198,7 @@ Add-Description $themePage 'Thoát hẳn Antigravity trước khi mở lại b�
 function Refresh-Runtime {
     $state.Node = Find-Node $DataDirectory
     if ($state.Node) { $runtime.Text = "Node.js $($state.Node.Version) và npm đã sẵn sàng." }
-    else { $runtime.Text = 'Cần Node.js và npm. Bấm Cài Node.js ở tab Command Center.' }
+    else { $runtime.Text = 'Cần Node.js và npm. Bấm Cài Node.js ở tab Command Hub.' }
     $installRuntime.Enabled = -not $state.Job -and -not $state.Node
     $installPlugin.Enabled = -not $state.Job -and [bool]$state.Node
     $removePlugin.Enabled = -not $state.Job -and [bool]$state.Node
@@ -273,8 +273,8 @@ $installRuntime.Add_Click({
         Refresh-Runtime
     } catch { Show-Failure $_.Exception.Message }
 })
-$installPlugin.Add_Click({ Start-PluginAction 'install' 'Đang tải thư viện npm, dựng và cài Command Center…' })
-$removePlugin.Add_Click({ Start-PluginAction 'uninstall' 'Đang gỡ Command Center…' })
+$installPlugin.Add_Click({ Start-PluginAction 'install' 'Đang tải thư viện npm, dựng và cài Command Hub…' })
+$removePlugin.Add_Click({ Start-PluginAction 'uninstall' 'Đang gỡ Command Hub…' })
 $save.Add_Click({
     try {
         $null = Save-Fields
@@ -283,7 +283,7 @@ $save.Add_Click({
 })
 $launch.Add_Click({
     try {
-        if (-not $state.Node) { throw 'Hãy cài Node.js ở tab Command Center.' }
+        if (-not $state.Node) { throw 'Hãy cài Node.js ở tab Command Hub.' }
         if ($state.Theme -and -not $state.Theme.Process.HasExited) { throw 'Antigravity đã mở bằng công cụ. Hãy thoát ứng dụng rồi thử lại.' }
         $settings = Save-Fields
         if (-not (Test-AntigravityPath $settings.App)) { throw 'Hãy chọn Antigravity.exe của Antigravity App.' }
@@ -297,7 +297,7 @@ $shortcut.Add_Click({
         $settings = Save-Fields
         if (-not (Test-AntigravityPath $settings.App)) { throw 'Hãy chọn Antigravity.exe của Antigravity App.' }
         if ($settings.AppIcon -or (Get-ThemeCss $settings)) {
-            if (-not $state.Node) { throw 'Hãy cài Node.js ở tab Command Center.' }
+            if (-not $state.Node) { throw 'Hãy cài Node.js ở tab Command Hub.' }
             $null = Get-AppThemeArguments $DataDirectory $settings $state.Node.Exe
         }
         $icon = $settings.App
@@ -338,7 +338,7 @@ $timer.Add_Tick({
         $log.ScrollToCaret()
         if ($state.Job.Process.HasExited) {
             if ($state.Job.Process.ExitCode -eq 0) { Show-Status 'Hoàn tất. Nếu vừa cài hoặc gỡ plugin, hãy mở lại Antigravity.' }
-            else { Show-Failure 'Thao tác thất bại. Xem nhật ký trong tab Command Center.' }
+            else { Show-Failure 'Thao tác thất bại. Xem nhật ký trong tab Command Hub.' }
             $state.Job.Process.Dispose()
             $state.Job = $null
             Refresh-Runtime

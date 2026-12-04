@@ -1,0 +1,20 @@
+{
+  "name": "leonardo-local",
+  "interface": {
+    "displayName": "Leonardo Command Hub"
+  },
+  "plugins": [
+    {
+      "name": "leonardo-command-hub",
+      "source": {
+        "source": "local",
+        "path": "./command-center/codex-hub/plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

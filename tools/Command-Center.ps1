@@ -22,7 +22,7 @@ try {
     $lock = New-Object System.Threading.Mutex($false, "Local\AntigravityCommandCenter-$lockId")
     try {
         try { $hasLock = $lock.WaitOne(0) } catch [Threading.AbandonedMutexException] { $hasLock = $true }
-        if (-not $hasLock) { throw 'Command Center đang được cài hoặc gỡ từ một cửa sổ khác.' }
+        if (-not $hasLock) { throw 'Command Hub đang được cài hoặc gỡ từ một cửa sổ khác.' }
         $parameters = @('install.mjs', $Action)
         if ($Action -eq 'install') {
             $parameters += @('--node', $node.Exe)
@@ -31,10 +31,10 @@ try {
             & $node.Exe $node.Npm ci --no-audit --no-fund
             if ($LASTEXITCODE) { throw 'Không cài được thư viện npm.' }
             & $node.Exe $node.Npm run build
-            if ($LASTEXITCODE) { throw 'Không tạo được bản cài Command Center.' }
+            if ($LASTEXITCODE) { throw 'Không tạo được bản cài Command Hub.' }
         }
         & $node.Exe @parameters
-        if ($LASTEXITCODE) { throw 'Thao tác Command Center thất bại. Xem chi tiết ở phần nhật ký.' }
+        if ($LASTEXITCODE) { throw 'Thao tác Command Hub thất bại. Xem chi tiết ở phần nhật ký.' }
     } finally {
         if ($hasLock) { $lock.ReleaseMutex() }
         $lock.Dispose()
