@@ -93,7 +93,7 @@ function mapGeminiError(rawText) {
       rawText
     )
   ) {
-    return "Not signed in to Gemini Free. Open Command Hub and click Sign in on the Gemini Free card.";
+    return "Not signed in to Gemini Free. Open Command Center and click Sign in on the Gemini Free card.";
   }
   if (/resource_exhausted|rate limit|quota|429/i.test(rawText)) {
     return "Gemini rate limit reached. Try gemini-2.5-flash or wait briefly before retrying.";
@@ -302,7 +302,7 @@ async function main() {
       .string()
       .min(1)
       .optional()
-      .describe("Working directory. Uses Command Hub workspace by default."),
+      .describe("Working directory. Uses Command Center workspace by default."),
     model: z
       .string()
       .regex(MODEL_RE)

@@ -8,6 +8,8 @@ const installed = path.join(home, ".gemini", "config", "plugins", "codex-hub");
 const data = path.join(local, "LeonardoCodexHub", "data");
 const profileRoot = path.join(data, "profiles");
 const runtime = path.join(local, "LeonardoCodexHub", "command-hub-runtime");
+const packages = path.join(local, "LeonardoCodexHub", "packages");
+const zed = path.join(local, "Zed");
 export const settingsPath = process.env.LEONARDO_CODEX_HUB_SETTINGS || path.join(local, "LeonardoCodexDesktopHub", "projects.json");
 
 const catalog = [
@@ -21,10 +23,14 @@ const catalog = [
   ["gemini-free", "gemini", "personal"],
 ];
 const adapters = {
-  codex: { bin: "CODEX_BIN", home: "CODEX_HOME", instance: "CODEX_INSTANCE_NAME", file: "account-server.cjs" },
-  claude: { bin: "CLAUDE_BIN", home: "CLAUDE_CONFIG_DIR", instance: "CLAUDE_INSTANCE_NAME", file: "claude-server.cjs" },
-  copilot: { bin: "COPILOT_BIN", home: "COPILOT_HOME", instance: "COPILOT_INSTANCE_NAME", file: "copilot-server.cjs" },
-  gemini: { bin: "GEMINI_CLI_JS", home: "GEMINI_CLI_HOME", instance: "GEMINI_INSTANCE_NAME", file: "gemini-server.cjs" },
+  codex: { bin: "CODEX_BIN", home: "CODEX_HOME", instance: "CODEX_INSTANCE_NAME", file: "account-server.cjs",
+    packageRoot: packages, executable: /^codex\.exe$/i },
+  claude: { bin: "CLAUDE_BIN", home: "CLAUDE_CONFIG_DIR", instance: "CLAUDE_INSTANCE_NAME", file: "claude-server.cjs",
+    packageRoot: path.join(packages, "claude-code"), executable: /^claude\.exe$/i },
+  copilot: { bin: "COPILOT_BIN", home: "COPILOT_HOME", instance: "COPILOT_INSTANCE_NAME", file: "copilot-server.cjs",
+    packageRoot: path.join(zed, "external_agents", "registry", "npx", "github-copilot-cli"), executable: /^copilot\.exe$/i },
+  gemini: { bin: "GEMINI_CLI_JS", home: "GEMINI_CLI_HOME", instance: "GEMINI_INSTANCE_NAME", file: "gemini-server.cjs",
+    packageRoot: path.join(packages, "gemini-cli"), executable: /^gemini\.(?:c|m)?js$/i },
 };
 const systemEnv = /^(path|pathext|systemroot|windir|systemdrive|comspec|temp|tmp|home|userprofile|homedrive|homepath|username|userdomain|localappdata|appdata|programdata|programfiles(?:\(x86\))?|programw6432|commonprogramfiles|os|number_of_processors|processor_architecture|lang|lc_all)$/i;
 
@@ -50,11 +56,13 @@ function canonical(candidate, directory) {
   }
 }
 
-function knownFile(candidate, root) {
+function knownFile(candidate, root, name) {
   const target = canonical(candidate, false);
   const rootTarget = canonical(root, true);
-  return target && rootTarget && inside(rootTarget, target);
+  return target && rootTarget && inside(rootTarget, target) && (!name || name.test(path.basename(target)));
 }
+
+const nodeExecutable = /^node\.exe$/i;
 
 function readJson(file) {
   return JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
@@ -63,7 +71,7 @@ function readJson(file) {
 export function discover() {
   let configured;
   try { configured = readJson(path.join(installed, "mcp_config.json")).mcpServers; }
-  catch { throw new Error("The installed Antigravity Command Hub configuration is unavailable."); }
+  catch { throw new Error("The installed Antigravity Command Center configuration is unavailable."); }
   const physicalProfiles = canonical(profileRoot, true);
   if (!physicalProfiles) return [];
   return catalog.flatMap(([id, provider, pool]) => {
@@ -72,14 +80,18 @@ export function discover() {
     const supplied = worker?.env;
     const profileDirectory = path.join(profileRoot, id);
     const expectedScript = path.join(installed, preset.file);
+    // Some Windows packages launch their adapters with `node` rather than an absolute path.
+    const command = worker?.command === "node" && nodeExecutable.test(path.basename(process.execPath))
+      ? process.execPath : knownFile(worker?.command, runtime, nodeExecutable) ? worker.command : null;
+    const bin = supplied?.[preset.bin];
     if (!supplied || supplied[preset.instance] !== id || !same(supplied.CODEX_HUB_DATA, data)
       || !same(supplied[preset.home], profileDirectory)
       || !same(canonical(profileDirectory, true), path.join(physicalProfiles, id))
       || !Array.isArray(worker.args) || worker.args.length !== 1 || !same(worker.args[0], expectedScript)
-      || !knownFile(expectedScript, installed) || !knownFile(worker.command, runtime)
-      || path.basename(worker.command).toLowerCase() !== "node.exe"
-      || !knownFile(supplied[preset.bin], runtime)) return [];
-    if (provider === "gemini" && !knownFile(supplied.NODE_BIN, runtime)) return [];
+      || !knownFile(expectedScript, installed) || !command
+      || (!knownFile(bin, runtime) && !knownFile(bin, preset.packageRoot, preset.executable))) return [];
+    if (provider === "gemini" && !knownFile(supplied.NODE_BIN, runtime, nodeExecutable)
+      && !knownFile(supplied.NODE_BIN, path.join(zed, "node"), nodeExecutable)) return [];
 
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => systemEnv.test(key) && key.toLowerCase() !== "path"));
     const systemPath = Object.entries(process.env).find(([key]) => key.toLowerCase() === "path")?.[1] || "";
@@ -88,8 +100,7 @@ export function discover() {
     for (const key of [preset.instance, preset.home, preset.bin, "CODEX_HUB_DATA", "NODE_BIN"]) {
       if (typeof supplied[key] === "string") env[key] = supplied[key];
     }
-    return [{ id, provider, pool, command: worker.command, script: expectedScript,
-      bin: supplied[preset.bin], env }];
+    return [{ id, provider, pool, command, script: expectedScript, bin, env }];
   });
 }
 

@@ -75,7 +75,7 @@ function mapCopilotError(rawText) {
       rawText
     )
   ) {
-    return "Chưa đăng nhập GitHub Copilot. Mở Command Hub và bấm Sign In trên card GitHub Copilot.";
+    return "Chưa đăng nhập GitHub Copilot. Mở Command Center và bấm Sign In trên card GitHub Copilot.";
   }
   if (
     /no access|subscription|copilot_plan|not enabled|403|forbidden|activate copilot/i.test(
@@ -373,7 +373,7 @@ async function main() {
       .string()
       .min(1)
       .optional()
-      .describe("Working directory. Uses Command Hub workspace by default."),
+      .describe("Working directory. Uses Command Center workspace by default."),
     model: z
       .string()
       .regex(MODEL_RE)

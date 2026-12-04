@@ -51,4 +51,4 @@ for (const directory of dependencyRoots) {
   notices.push(details.name + "@" + details.version + "\n\n" + contents.map((text) => text.trim()).join("\n\n"));
 }
 await fs.writeFile(path.join(plugin, "THIRD-PARTY-NOTICES.txt"), notices.sort().join("\n\n" + "-".repeat(72) + "\n\n") + "\n");
-console.log("Built Leonardo Command Hub for Codex.");
+console.log("Built Leonardo Command Center for Codex.");

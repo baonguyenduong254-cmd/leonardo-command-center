@@ -1284,7 +1284,7 @@ async function buildSnapshot() {
   const personalLines = results.filter((a) => a.pool === "personal").map(formatLine);
 
   const text = [
-    "Command Hub Snapshot:",
+    "Command Center Snapshot:",
     "[Company Pool]",
     ...companyLines,
     "[Personal Pool]",
@@ -1560,8 +1560,8 @@ server.registerTool("command_center_profile_remove", {
 });
 
 server.registerTool("command_center_run_task", {
-  title: "Send task to a Command Hub profile",
-  description: "Run the user-requested prompt in the explicitly selected local AI profile from Command Hub.",
+  title: "Send task to a Command Center profile",
+  description: "Run the user-requested prompt in the explicitly selected local AI profile from Command Center.",
   inputSchema: {
     accountId: profileId,
     prompt: z.string().min(1).max(32000),
@@ -1576,7 +1576,7 @@ server.registerResource(
   "command-center-ui",
   APP_URI,
   {
-    title: "Command Hub UI",
+    title: "Command Center UI",
     description:
       "Dashboard for local AI profiles.",
     mimeType: "text/html;profile=mcp-app",
@@ -1600,16 +1600,16 @@ server.registerResource(
 server.registerTool(
   "command_center_dashboard",
   {
-    title: "Leonardo Command Hub for Antigravity",
+    title: "Leonardo Command Center for Antigravity",
     description:
-      "Open the Command Hub dashboard for local AI profiles, available usage and models.",
+      "Open the Command Center dashboard for local AI profiles, available usage and models.",
     inputSchema: {},
     _meta: {
       ui: { resourceUri: APP_URI },
       "com.google.antigravity/ui": {
         entrypoints: [
-          { type: "aux_pane", title: "Leonardo Command Hub for Antigravity" },
-          { type: "global", title: "Leonardo Command Hub for Antigravity" },
+          { type: "aux_pane", title: "Leonardo Command Center for Antigravity" },
+          { type: "global", title: "Leonardo Command Center for Antigravity" },
         ],
       },
     },
@@ -1620,8 +1620,8 @@ server.registerTool(
 server.registerTool(
   "command_center_refresh",
   {
-    title: "Refresh Command Hub data",
-    description: "App-only refresh tool for Command Hub UI.",
+    title: "Refresh Command Center data",
+    description: "App-only refresh tool for Command Center UI.",
     inputSchema: {},
     _meta: { ui: { visibility: ["app"] } },
   },
@@ -1631,8 +1631,8 @@ server.registerTool(
 server.registerTool(
   "command_center_save_prefs",
   {
-    title: "Save Command Hub preferences",
-    description: "App-only preference persistence tool for Command Hub UI.",
+    title: "Save Command Center preferences",
+    description: "App-only preference persistence tool for Command Center UI.",
     inputSchema: {
       hideEmails: z.boolean().optional(),
       activePoolFilter: z.enum(["all", "company", "personal"]).optional(),
@@ -1657,7 +1657,7 @@ server.registerTool(
       zedCredits: nextZedCredits,
     });
     return {
-      content: [{ type: "text", text: "Saved Command Hub preferences." }],
+      content: [{ type: "text", text: "Saved Command Center preferences." }],
       structuredContent: { prefs: saved },
     };
   }
@@ -1730,6 +1730,6 @@ server.registerTool(
 );
 
 server.connect(new StdioServerTransport()).catch(() => {
-  process.stderr.write("Could not start the Command Hub MCP server.\n");
+  process.stderr.write("Could not start the Command Center MCP server.\n");
   process.exitCode = 1;
 });

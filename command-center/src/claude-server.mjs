@@ -69,10 +69,10 @@ function errorResult(message, sessionId = null) {
 
 function mapClaudeError(rawText) {
   if (/not logged in|no_credential|authentication|unauthorized|401|oauth/i.test(rawText)) {
-    return "Chưa đăng nhập Claude Code. Hãy mở Command Hub và bấm Sign In.";
+    return "Chưa đăng nhập Claude Code. Hãy mở Command Center và bấm Sign In.";
   }
   if (/rate limit|usage limit|429|overloaded|quota/i.test(rawText)) {
-    return "Claude Pro đang chạm giới hạn quota (5h/7d hoặc rate limit). Kiểm tra lại trong Command Hub.";
+    return "Claude Pro đang chạm giới hạn quota (5h/7d hoặc rate limit). Kiểm tra lại trong Command Center.";
   }
   if (/git-bash|CLAUDE_CODE_GIT_BASH_PATH/i.test(rawText)) {
     return "Claude Code yêu cầu Git Bash cho lệnh shell này trên Windows (hãy cài Git for Windows hoặc đặt CLAUDE_CODE_GIT_BASH_PATH).";
@@ -264,7 +264,7 @@ async function main() {
 
   const commonSchema = {
     prompt: z.string().min(1).describe("Task to send to Claude Code."),
-    cwd: z.string().min(1).optional().describe("Working directory. Uses Command Hub workspace by default."),
+    cwd: z.string().min(1).optional().describe("Working directory. Uses Command Center workspace by default."),
     model: z.string().regex(MODEL_RE).optional().describe("Claude model slug (e.g. claude-sonnet-4-6, claude-opus-4-6, sonnet, opus)."),
     effort: z.enum(EFFORT_LEVELS).optional().describe("Effort level override."),
     permission_mode: z.enum(PERMISSION_MODES).default("acceptEdits").describe("Claude Code permission mode."),

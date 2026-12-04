@@ -1,7 +1,7 @@
 {
   "name": "leonardo-local",
   "interface": {
-    "displayName": "Leonardo Command Hub"
+    "displayName": "Leonardo Command Center"
   },
   "plugins": [
     {

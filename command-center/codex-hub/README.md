@@ -1,17 +1,17 @@
-# Leonardo Command Hub for Codex
+# Leonardo Command Center for Codex
 
 Giao việc trong chat Codex. Chat chia việc, gọi các hồ sơ đã kết nối qua Antigravity trên cùng máy và kiểm chứng kết quả. Plugin gồm một skill và hai công cụ MCP chạy cục bộ.
 
 ## Cài trong Codex Desktop
 
-1. Chạy `codex plugin marketplace add baonguyenduong254-cmd/antigravity-command-center`. Trong Codex Desktop, mở **Plugins**, chọn nguồn **Leonardo Command Hub** rồi cài **Leonardo Command Hub for Codex**. Bạn cũng có thể chạy `codex plugin add leonardo-command-hub@leonardo-local`. Bản này dùng Windows và Node.js 22 trở lên trong PATH.
+1. Chạy `codex plugin marketplace add baonguyenduong254-cmd/leonardo-command-center`. Trong Codex Desktop, mở **Plugins**, chọn nguồn **Leonardo Command Center** rồi cài **Leonardo Command Center for Codex**. Bạn cũng có thể chạy `codex plugin add leonardo-command-hub@leonardo-local`. Bản này dùng Windows và Node.js 22 trở lên trong PATH.
 2. Tải hoặc clone repo, vào thư mục [command-center/codex-hub](.) và chạy `Register-Project.ps1` với đúng thư mục dự án và nhóm tài khoản.
 
 ```powershell
 .\Register-Project.ps1 -ProjectPath 'D:\Work\MyProject' -Pool company
 ```
 
-3. Mở chat Codex mới trong dự án đó. Gọi skill **command-hub** hoặc nói “Dùng Leonardo Command Hub chia việc này thành các bước, giao cho các hồ sơ phù hợp rồi kiểm tra kết quả giúp tui.”
+3. Mở chat Codex mới trong dự án đó. Gọi skill **command-hub** hoặc nói “Dùng Leonardo Command Center chia việc này thành các bước, giao cho các hồ sơ phù hợp rồi kiểm tra kết quả giúp tui.”
 
 ## Quyền và cách phân việc
 
@@ -23,7 +23,7 @@ Giao việc trong chat Codex. Chat chia việc, gọi các hồ sơ đã kết n
 
 ## Bản Antigravity tương thích
 
-Plugin Codex dùng các hồ sơ của bản Windows đã đóng gói với thư mục `%USERPROFILE%\.gemini\config\plugins\codex-hub` và dữ liệu tại `%LOCALAPPDATA%\LeonardoCodexHub\data`. Bản Antigravity cài từ `Run.bat` của repo dùng danh mục hồ sơ riêng. Tích hợp danh mục đó sẽ cần một adapter bổ sung. Bản Codex hiện nhận tối đa 5 hồ sơ Codex cùng Claude, Copilot và Gemini từ bản đóng gói.
+Plugin Codex dùng các hồ sơ của bản Windows đã đóng gói, kể cả bản gọi Node.js theo tên lệnh, với thư mục `%USERPROFILE%\.gemini\config\plugins\codex-hub` và dữ liệu tại `%LOCALAPPDATA%\LeonardoCodexHub\data`. Bản Antigravity cài từ `Run.bat` của repo dùng danh mục hồ sơ riêng. Tích hợp danh mục đó sẽ cần một adapter bổ sung. Bản Codex hiện nhận tối đa 5 hồ sơ Codex cùng Claude, Copilot và Gemini từ bản đóng gói.
 
 ## Dựng từ mã nguồn
 

@@ -1,6 +1,6 @@
 ---
 name: command-hub
-description: Use only when the user explicitly asks Leonardo Command Hub to split a task and delegate subtasks to their registered Antigravity profiles from this Codex chat. Plan work, select workers based on the approved pool and the kind of work, then independently verify and report the outcome.
+description: Use only when the user explicitly asks Leonardo Command Center to split a task and delegate subtasks to their registered Antigravity profiles from this Codex chat. Plan work, select workers based on the approved pool and the kind of work, then independently verify and report the outcome.
 ---
 
 1. Identify the absolute path of the project the user authorized. Call `list_workers` with that workspace and refresh quota only for that project. If the workspace has not been registered, surface that requirement. Use its registered Company or Personal pool. If the user names a different pool, stop and resolve the mismatch with them.

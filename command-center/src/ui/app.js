@@ -4,7 +4,7 @@ import {
   applyHostStyleVariables,
 } from "@modelcontextprotocol/ext-apps";
 
-const app = new App({ name: "Leonardo Command Hub for Antigravity", version: "2.1.0" }, {});
+const app = new App({ name: "Leonardo Command Center for Antigravity", version: "2.1.0" }, {});
 const root = document.getElementById("app");
 
 const state = {
@@ -189,7 +189,7 @@ function applyResult(res) {
   if (res?.isError) {
     state.error =
       res?.content?.map((c) => c.text).filter(Boolean).join("\n") ||
-      "Failed to load Command Hub data.";
+      "Failed to load Command Center data.";
     render();
     return;
   }
@@ -307,7 +307,7 @@ async function directZedHandoff() {
       name: "command_center_zed_handoff",
       arguments: {
         projectPath: state.zedProjectPath || undefined,
-        title: "Command Hub Task",
+        title: "Command Center Task",
         instructions: draft,
         openZed: true,
       },
@@ -1018,7 +1018,7 @@ function render() {
     <div class="app-shell">
       <header class="topbar">
         <div>
-          <h1 class="title">Leonardo Command Hub for Antigravity</h1>
+          <h1 class="title">Leonardo Command Center for Antigravity</h1>
           <div class="subtitle muted num">
             ${accounts.length ? `${activeCount} of ${accounts.length} active` : state.loading ? "Syncing…" : "No profiles"}
             ${updatedText ? ` · ${esc(updatedText)}` : ""}
