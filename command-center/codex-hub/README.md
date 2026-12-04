@@ -1,10 +1,10 @@
 # Leonardo Command Center for Codex
 
-Giao việc trong chat Codex. Chat chia việc, gọi các hồ sơ đã kết nối qua Antigravity trên cùng máy và kiểm chứng kết quả. Plugin gồm một skill và hai công cụ MCP chạy cục bộ.
+Leonardo Command Center gồm một bảng xem hồ sơ Antigravity và công cụ giao việc trong chat Codex. Plugin chạy cục bộ. Chat chia việc, gọi các hồ sơ trên cùng máy và kiểm chứng kết quả.
 
 ## Cài trong Codex Desktop
 
-1. Chạy `codex plugin marketplace add baonguyenduong254-cmd/leonardo-command-center`. Trong Codex Desktop, mở **Plugins**, chọn nguồn **Leonardo Command Center** rồi cài **Leonardo Command Center for Codex**. Bạn cũng có thể chạy `codex plugin add leonardo-command-hub@leonardo-local`. Bản này dùng Windows và Node.js 22 trở lên trong PATH.
+1. Chạy `codex plugin marketplace add baonguyenduong254-cmd/leonardo-command-center`. Trong Codex Desktop, mở **Plugins**, chọn nguồn **Leonardo Command Center** rồi cài plugin cùng tên. Bạn cũng có thể chạy `codex plugin add leonardo-command-hub@leonardo-local`. Bản này dùng Windows và Node.js 22 trở lên trong PATH.
 2. Tải hoặc clone repo, vào thư mục [command-center/codex-hub](.) và chạy `Register-Project.ps1` với đúng thư mục dự án và nhóm tài khoản.
 
 ```powershell
@@ -12,6 +12,8 @@ Giao việc trong chat Codex. Chat chia việc, gọi các hồ sơ đã kết n
 ```
 
 3. Mở chat Codex mới trong dự án đó. Gọi skill **command-hub** hoặc nói “Dùng Leonardo Command Center chia việc này thành các bước, giao cho các hồ sơ phù hợp rồi kiểm tra kết quả giúp tui.”
+
+Để xem các hồ sơ đã cấu hình, chọn **Leonardo Command Center** từ thanh bên hoặc bảng cạnh chat trên phiên bản Desktop hỗ trợ MCP Apps. Bạn cũng có thể nhắc plugin trong chat và yêu cầu “Mở bảng Leonardo Command Center”.
 
 ## Quyền và cách phân việc
 

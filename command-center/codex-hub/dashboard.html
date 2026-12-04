@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leonardo Command Center</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      color: var(--color-text-primary, CanvasText);
+      font: 14px/1.5 var(--font-sans, system-ui, sans-serif);
+      --secondary: var(--color-text-secondary, GrayText);
+      --border: var(--color-border-secondary, color-mix(in srgb, currentColor 18%, transparent));
+    }
+    body { margin: 0; }
+    main { max-width: 880px; padding: clamp(16px, 4vw, 36px); margin: auto; }
+    h1 { font-size: clamp(22px, 5vw, 32px); line-height: 1.2; margin: 0; }
+    h2 { font-size: 15px; margin: 0; }
+    p { margin: 0; }
+    small, .secondary { color: var(--secondary); }
+    header, .toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    header { margin-bottom: 22px; }
+    .toolbar { margin-bottom: 10px; }
+    .toolbar label { display: flex; align-items: center; gap: 8px; }
+    button, select { font: inherit; color: inherit; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; background: var(--color-background-primary, Canvas); }
+    button { cursor: pointer; }
+    button:disabled { cursor: wait; opacity: .6; }
+    :focus-visible { outline: 2px solid var(--color-ring-primary, Highlight); outline-offset: 2px; }
+    #profiles { list-style: none; padding: 0; margin: 0; border: 1px solid var(--border); border-radius: 12px; }
+    #profiles li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; padding: 10px 14px; }
+    #profiles li + li { border-top: 1px solid var(--border); }
+    #profiles strong { overflow-wrap: anywhere; }
+    #status { margin-block: 8px; }
+    #hint { margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <main aria-labelledby="title">
+    <header>
+      <h1 id="title">Leonardo Command Center</h1>
+      <button id="refresh" type="button" disabled>Làm mới</button>
+    </header>
+    <section aria-labelledby="profiles-title">
+      <div class="toolbar">
+        <h2 id="profiles-title">Hồ sơ Antigravity</h2>
+        <label>Nhóm
+          <select id="pool">
+            <option value="all">Tất cả</option>
+            <option value="company">Công việc</option>
+            <option value="personal">Cá nhân</option>
+          </select>
+        </label>
+      </div>
+      <p id="status" class="secondary" role="status" aria-live="polite">Đang kết nối Leonardo…</p>
+      <ul id="profiles" hidden></ul>
+      <p id="hint" class="secondary" hidden>Để phân việc từ chat Codex, hãy dùng dự án đã đăng ký nhóm tài khoản.</p>
+    </section>
+  </main>
+  <script type="module">/* DASHBOARD_SCRIPT */</script>
+</body>
+</html>

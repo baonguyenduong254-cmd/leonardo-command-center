@@ -24,16 +24,25 @@ if (target !== "--repo") {
   }
 }
 
-const { metafile } = await build({
+const [serverBuild, dashboardBuild, dashboardTemplate] = await Promise.all([build({
   absWorkingDir: path.resolve(source, ".."),
   entryPoints: [path.join(source, "server.mjs")],
   outfile: path.join(plugin, "server.cjs"),
   format: "cjs", platform: "node", target: "node22", bundle: true, minify: true,
   legalComments: "eof", metafile: true,
-});
+}), build({
+  absWorkingDir: path.resolve(source, ".."),
+  entryPoints: [path.join(source, "dashboard.mjs")],
+  bundle: true, platform: "browser", target: "es2022", format: "esm", minify: true,
+  write: false, legalComments: "eof", metafile: true,
+}), fs.readFile(path.join(source, "dashboard.html"), "utf8")]);
+
+const dashboardScript = dashboardBuild.outputFiles[0].text.replaceAll(/<\/script/gi, "<\\/script");
+await fs.writeFile(path.join(plugin, "dashboard.html"), dashboardTemplate.replace("/* DASHBOARD_SCRIPT */", () => dashboardScript));
 
 const dependencyRoots = new Set();
-for (const input of Object.keys(metafile.inputs)) {
+const inputs = { ...serverBuild.metafile.inputs, ...dashboardBuild.metafile.inputs };
+for (const input of Object.keys(inputs)) {
   const parts = input.split("/");
   const index = parts.lastIndexOf("node_modules");
   if (index < 0) continue;

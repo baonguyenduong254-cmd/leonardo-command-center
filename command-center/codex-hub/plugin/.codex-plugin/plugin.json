@@ -1,11 +1,13 @@
 {
   "name": "leonardo-command-hub",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Delegate work from Codex Desktop to the locally connected Leonardo Antigravity account pool.",
+  "requires_local_executor": true,
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "Leonardo Command Center for Codex",
-    "shortDescription": "Phân việc từ chat Codex cho các hồ sơ AGY đã kết nối."
+    "displayName": "Leonardo Command Center",
+    "shortDescription": "Xem hồ sơ Antigravity và phân việc trong Codex.",
+    "defaultPrompt": ["Mở bảng Leonardo Command Center và hiển thị các hồ sơ đã cấu hình."]
   }
 }

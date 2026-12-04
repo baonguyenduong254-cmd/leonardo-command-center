@@ -84,7 +84,8 @@ if (codex && testHome) {
     const match = data.find((row) => Object.keys(row.tools ?? {}).includes("dispatch_task"));
     assert.ok(match, JSON.stringify(data.map(({ name, tools }) => ({ name, tools: Object.keys(tools ?? {}) }))));
     assert.ok(Object.keys(match.tools).includes("list_workers"));
-    console.log("Codex host: installed plugin discovered both MCP tools through its marketplace.");
+    assert.ok(Object.keys(match.tools).includes("open_command_center"));
+    console.log("Codex host: installed plugin discovered the dashboard and both existing tools.");
   } finally {
     const exited = once(child, "close").catch(() => {});
     child.stdin.end();
@@ -113,10 +114,19 @@ const transport = new StdioClientTransport({
 try {
   await client.connect(transport);
   const tools = await client.listTools();
-  assert.deepEqual(tools.tools.map((tool) => tool.name).sort(), ["dispatch_task", "list_workers"]);
+  assert.deepEqual(tools.tools.map((tool) => tool.name).sort(), ["dispatch_task", "list_workers", "open_command_center"]);
+  const dashboard = tools.tools.find((tool) => tool.name === "open_command_center");
+  assert.deepEqual(dashboard._meta["openai/ui"].entrypoints.map(({ type }) => type), ["global", "thread"]);
+  const uri = dashboard._meta.ui.resourceUri;
+  const { contents: [view] } = await client.readResource({ uri });
+  assert.equal(view.mimeType, "text/html;profile=mcp-app");
+  assert.match(view.text, /<title>Leonardo Command Center<\/title>/);
+  assert.ok(!view.text.includes("/* DASHBOARD_SCRIPT */"));
   const call = async (name, args = {}) => client.callTool({ name, arguments: args }, undefined, { timeout: 220_000 });
   const extract = (reply) => JSON.parse(reply.content[0].text);
   const installed = extract(await call("list_workers")).workers;
+  const dashboardResult = await call("open_command_center");
+  assert.deepEqual(dashboardResult.structuredContent.workers, installed);
   console.log("Local MCP: " + installed.length + " configured AGY profiles discovered.");
   assert.ok(installed.some((worker) => worker.provider === "codex"));
   const rejected = await call("dispatch_task", { workspace: os.tmpdir(), stage: "review", brief: "Ignored test text." });
