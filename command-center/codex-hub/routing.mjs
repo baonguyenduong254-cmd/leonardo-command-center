@@ -23,13 +23,26 @@ export function rankWorkers(workers, project, request, quotas) {
     if (worker.provider !== "codex" &&
       (request.mode !== "advisory" || !project.advisory.includes(worker.provider))) return false;
     const state = quotas.get(worker.id);
-    return state?.signedIn !== false && !state?.windows.some((window) => window.remainingPercent === 0);
+    return workerAvailability(state, worker.policy).reason === "ready";
   }).map((worker) => {
     const state = quotas.get(worker.id);
-    const remaining = state?.windows.length ? Math.min(...state.windows.map((window) => window.remainingPercent)) : null;
+    const { remaining } = workerAvailability(state, worker.policy);
     const rank = priorities[request.stage].indexOf(worker.provider);
     // Prefer the role match, then use the tightest known Codex window to compare profiles.
     const score = (rank < 0 ? 5 : rank) * 110 + (remaining === null ? 105 : 100 - remaining);
     return { ...worker, score, remaining };
   }).sort((a, b) => a.score - b.score || a.id.localeCompare(b.id));
+}
+
+export function workerAvailability(state, policy) {
+  const windows = state?.stale ? [] : state?.windows ?? [];
+  const remaining = windows.length ? Math.min(...windows.map((window) => window.remainingPercent)) : null;
+  const reserve = policy?.reservePercent ?? 0;
+  let reason = "ready";
+  if (policy?.enabled === false) reason = "paused";
+  else if (state?.signedIn !== true) reason = state?.signedIn === false ? "sign-in" : "unverified";
+  else if (state.limitReached || remaining === 0) reason = "exhausted";
+  else if (reserve && remaining === null) reason = "quota-unknown";
+  else if (remaining !== null && remaining <= reserve) reason = "reserve";
+  return { reason, remaining };
 }

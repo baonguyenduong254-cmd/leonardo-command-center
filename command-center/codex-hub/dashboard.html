@@ -9,53 +9,116 @@
       color-scheme: light dark;
       color: var(--color-text-primary, CanvasText);
       font: 14px/1.5 var(--font-sans, system-ui, sans-serif);
-      --secondary: var(--color-text-secondary, GrayText);
-      --border: var(--color-border-secondary, color-mix(in srgb, currentColor 18%, transparent));
+      --muted: var(--color-text-secondary, GrayText);
+      --line: var(--color-border-secondary, color-mix(in srgb, currentColor 18%, transparent));
+      --surface: var(--color-background-primary, Canvas);
+      --panel: var(--color-background-secondary, color-mix(in srgb, Canvas 96%, CanvasText));
+      --accent: light-dark(#144b98, #a9c9ff);
+      --accent-fill: light-dark(#e6efff, #203756);
+      --success: light-dark(#176747, #85d8b3);
+      --warning: light-dark(#843e09, #f2bd85);
     }
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body { margin: 0; }
-    main { max-width: 880px; padding: clamp(16px, 4vw, 36px); margin: auto; }
-    h1 { font-size: clamp(22px, 5vw, 32px); line-height: 1.2; margin: 0; }
-    h2 { font-size: 15px; margin: 0; }
-    p { margin: 0; }
-    small, .secondary { color: var(--secondary); }
-    header, .toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-    header { margin-bottom: 22px; }
-    .toolbar { margin-bottom: 10px; }
-    .toolbar label { display: flex; align-items: center; gap: 8px; }
-    button, select { font: inherit; color: inherit; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; background: var(--color-background-primary, Canvas); }
+    main { max-width: 1100px; padding: clamp(16px, 4vw, 36px); margin: auto; }
+    h1 { font-size: clamp(23px, 4vw, 34px); line-height: 1.14; letter-spacing: -.025em; margin: 0; }
+    h2 { font-size: 17px; margin: 0; }
+    h3 { font-size: 15px; margin: 0; overflow-wrap: anywhere; }
+    p, ul { margin: 0; }
+    small, .secondary { color: var(--muted); }
+    header, .toolbar, .card-top, .quota-line, .actions, .policy { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; }
+    header { margin-bottom: 18px; }
+    .toolbar { margin: 22px 0 10px; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filters label { display: inline-flex; align-items: center; gap: 6px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; }
+    .stat { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+    .stat strong { display: block; font-size: 22px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+    button, input:not([type="checkbox"]), select, textarea { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; min-width: 0; }
     button { cursor: pointer; }
-    button:disabled { cursor: wait; opacity: .6; }
-    :focus-visible { outline: 2px solid var(--color-ring-primary, Highlight); outline-offset: 2px; }
-    #profiles { list-style: none; padding: 0; margin: 0; border: 1px solid var(--border); border-radius: 12px; }
-    #profiles li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; padding: 10px 14px; }
-    #profiles li + li { border-top: 1px solid var(--border); }
-    #profiles strong { overflow-wrap: anywhere; }
-    #status { margin-block: 8px; }
-    #hint { margin-top: 12px; }
+    button.primary { color: var(--accent); background: var(--accent-fill); border-color: transparent; font-weight: 650; }
+    button:disabled, input:disabled, select:disabled, textarea:disabled { opacity: .55; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .cards { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); padding: 0; gap: 10px; }
+    .card { display: flex; flex-direction: column; padding: 13px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+    .card-top { align-items: flex-start; }
+    .status { padding: 3px 7px; border: 1px solid var(--line); border-radius: 100px; font-size: 11px; }
+    .status[data-reason="ready"] { color: var(--success); }
+    .status:is([data-reason="reserve"], [data-reason="exhausted"], [data-reason="sign-in"]) { color: var(--warning); }
+    .quota { flex: 1; min-height: 52px; margin-block: 10px; }
+    .quota-unit + .quota-unit { margin-top: 6px; }
+    .quota-line strong { font-variant-numeric: tabular-nums; }
+    progress { display: block; width: 100%; height: 8px; border: 0; margin: 4px 0; color: var(--accent); appearance: none; }
+    progress::-webkit-progress-bar { background: var(--line); border-radius: 20px; }
+    progress::-webkit-progress-value { background: var(--accent); border-radius: 20px; }
+    progress::-moz-progress-bar { background: var(--accent); border-radius: 20px; }
+    .quota[data-stale] progress { opacity: .48; }
+    .card > .actions { margin-bottom: 8px; }
+    .policy { padding-top: 10px; border-top: 1px solid var(--line); }
+    .policy label { display: flex; gap: 5px; align-items: center; }
+    .policy input[type="number"] { width: 62px; }
+    .policy button { margin-inline-start: auto; }
+    .report { min-height: 20px; margin-block: 5px; }
+    .dispatch { padding: 14px; border: 1px solid var(--line); border-radius: 14px; margin-top: 20px; }
+    .dispatch > p { margin-block: 4px 10px; }
+    .dispatch textarea, .dispatch input[type="text"] { display: block; width: 100%; margin-top: 4px; }
+    .dispatch textarea { min-height: 92px; resize: vertical; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin: 8px 0; }
+    .form-grid select { display: block; width: 100%; margin-top: 4px; }
+    .dispatch .actions { margin-top: 8px; }
+    @media (max-width: 520px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   </style>
 </head>
 <body>
   <main aria-labelledby="title">
     <header>
-      <h1 id="title">Leonardo Command Center</h1>
-      <button id="refresh" type="button" disabled>Làm mới</button>
+      <div><h1 id="title">Leonardo Command Center</h1><p class="secondary">Hồ sơ, hạn mức và điều phối tác vụ</p></div>
+      <button id="refresh" class="primary" type="button" disabled>Làm mới hạn mức</button>
     </header>
+    <div id="stats" class="stats" hidden></div>
     <section aria-labelledby="profiles-title">
       <div class="toolbar">
-        <h2 id="profiles-title">Hồ sơ Antigravity</h2>
-        <label>Nhóm
-          <select id="pool">
-            <option value="all">Tất cả</option>
-            <option value="company">Công việc</option>
-            <option value="personal">Cá nhân</option>
-          </select>
-        </label>
+        <h2 id="profiles-title">Hồ sơ thực thi</h2>
+        <div class="filters">
+          <label>Nhóm <select id="pool"><option value="all">Tất cả</option><option value="company">Công việc</option><option value="personal">Cá nhân</option></select></label>
+          <label>Trạng thái <select id="availability"><option value="all">Tất cả</option><option value="ready">Sẵn sàng</option><option value="attention">Cần kiểm tra</option><option value="paused">Tạm dừng</option></select></label>
+        </div>
       </div>
-      <p id="status" class="secondary" role="status" aria-live="polite">Đang kết nối Leonardo…</p>
-      <ul id="profiles" hidden></ul>
-      <p id="hint" class="secondary" hidden>Để phân việc từ chat Codex, hãy dùng dự án đã đăng ký nhóm tài khoản.</p>
+      <p id="status" class="secondary report" role="status" aria-live="polite">Đang kết nối Leonardo…</p>
+      <ul id="profiles" class="cards" hidden></ul>
+    </section>
+    <section class="dispatch" aria-labelledby="dispatch-title">
+      <h2 id="dispatch-title">Giao việc trong chat</h2>
+      <p class="secondary">Chat sẽ chia việc và kiểm tra kết quả. Đọc hoặc sửa tệp yêu cầu dự án đã đăng ký.</p>
+      <form id="dispatch-form">
+        <label>Việc cần làm <textarea name="brief" maxlength="10000" required disabled></textarea></label>
+        <div class="form-grid">
+          <label>Nhóm tài khoản <select name="pool" required><option value="">Chọn nhóm</option><option value="company">Công việc</option><option value="personal">Cá nhân</option></select></label>
+          <label>Quyền của tác vụ <select name="mode"><option value="advisory">Tư vấn</option><option value="read-only">Đọc dự án</option><option value="workspace-write">Sửa dự án</option></select></label>
+        </div>
+        <label id="workspace-field" hidden>Đường dẫn dự án đã đăng ký <input type="text" name="workspace" maxlength="1024" placeholder="D:\Dự án\Ví dụ" disabled></label>
+        <div class="actions">
+          <p id="dispatch-status" class="secondary" role="status" aria-live="polite"></p>
+          <button class="primary" type="submit" disabled>Gửi yêu cầu vào chat</button>
+        </div>
+      </form>
     </section>
   </main>
+  <template id="card-template">
+    <li class="card">
+      <div class="card-top"><div><h3></h3><small class="identity"></small></div><span class="status"></span></div>
+      <div class="quota"></div>
+      <div class="actions"><small class="quota-source"></small><button class="sign-in" type="button">Đăng nhập</button></div>
+      <form class="policy">
+        <label><input name="enabled" type="checkbox"> Cho phép giao việc</label>
+        <label title="Dừng giao khi quota còn lại bằng hoặc thấp hơn mức này. Đặt 0 để dùng đến giới hạn nhà cung cấp.">Giữ lại <input name="reserve" type="number" min="0" max="99" step="1" required aria-label="Phần trăm quota giữ lại"> %</label>
+        <button type="submit">Lưu</button>
+      </form>
+    </li>
+  </template>
   <script type="module">/* DASHBOARD_SCRIPT */</script>
 </body>
 </html>

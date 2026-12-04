@@ -7,7 +7,7 @@ import path from "node:path";
 import { createInterface } from "node:readline";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { rankWorkers, quotaWindows } from "./routing.mjs";
+import { rankWorkers, quotaWindows, workerAvailability } from "./routing.mjs";
 import { withCodexSlot } from "./workers.mjs";
 
 const root = path.resolve(process.argv[2]);
@@ -26,6 +26,7 @@ const quotas = new Map([
   ["c1", { signedIn: true, windows: [{ remainingPercent: 24 }] }],
   ["c2", { signedIn: true, windows: [{ remainingPercent: 100 }, { remainingPercent: 0 }] }],
   ["c3", { signedIn: true, windows: [{ remainingPercent: 40 }] }],
+  ["an", { signedIn: true, windows: [] }],
   ["cross", { signedIn: true, windows: [{ remainingPercent: 100 }] }],
 ]);
 const order = (request) => rankWorkers(profiles, project, request, quotas).map((item) => item.id);
@@ -35,6 +36,13 @@ assert.deepEqual(order({ stage: "review", mode: "read-only", avoidWorker: "c3" }
 assert.deepEqual(quotaWindows({ rateLimits: { primary: { usedPercent: 22, windowDurationMins: 300 } } }), [
   { remainingPercent: 78, windowMinutes: 300, resetsAt: null },
 ]);
+assert.equal(workerAvailability(undefined).reason, "unverified");
+assert.equal(workerAvailability({ signedIn: false }).reason, "sign-in");
+assert.equal(workerAvailability(quotas.get("c2")).reason, "exhausted");
+assert.equal(workerAvailability(quotas.get("c3"), { enabled: false }).reason, "paused");
+assert.equal(workerAvailability(quotas.get("c3"), { reservePercent: 40 }).reason, "reserve");
+assert.equal(workerAvailability(quotas.get("an"), { reservePercent: 25 }).reason, "quota-unknown");
+assert.equal(workerAvailability({ ...quotas.get("c3"), stale: true }, { reservePercent: 25 }).reason, "quota-unknown");
 
 if (process.platform === "win32") {
   const a = { env: { CODEX_HUB_DATA: path.join(root, "fixture-lock") } };
@@ -85,7 +93,7 @@ if (codex && testHome) {
     assert.ok(match, JSON.stringify(data.map(({ name, tools }) => ({ name, tools: Object.keys(tools ?? {}) }))));
     assert.ok(Object.keys(match.tools).includes("list_workers"));
     assert.ok(Object.keys(match.tools).includes("open_command_center"));
-    console.log("Codex host: installed plugin discovered the dashboard and both existing tools.");
+    console.log("Codex host: installed plugin discovered the dashboard and dispatch tools.");
   } finally {
     const exited = once(child, "close").catch(() => {});
     child.stdin.end();
@@ -114,7 +122,10 @@ const transport = new StdioClientTransport({
 try {
   await client.connect(transport);
   const tools = await client.listTools();
-  assert.deepEqual(tools.tools.map((tool) => tool.name).sort(), ["dispatch_task", "list_workers", "open_command_center"]);
+  assert.deepEqual(tools.tools.map((tool) => tool.name).sort(), ["configure_worker", "dispatch_task", "list_workers", "open_command_center", "open_worker_sign_in"]);
+  for (const name of ["configure_worker", "open_worker_sign_in"]) {
+    assert.deepEqual(tools.tools.find((tool) => tool.name === name)._meta.ui.visibility, ["app"]);
+  }
   const dashboard = tools.tools.find((tool) => tool.name === "open_command_center");
   assert.deepEqual(dashboard._meta["openai/ui"].entrypoints.map(({ type }) => type), ["global", "thread"]);
   const uri = dashboard._meta.ui.resourceUri;
@@ -125,12 +136,28 @@ try {
   const call = async (name, args = {}) => client.callTool({ name, arguments: args }, undefined, { timeout: 220_000 });
   const extract = (reply) => JSON.parse(reply.content[0].text);
   const installed = extract(await call("list_workers")).workers;
-  const dashboardResult = await call("open_command_center");
+  const dashboardResult = await call("open_command_center", { refreshQuota: false });
   assert.deepEqual(dashboardResult.structuredContent.workers, installed);
   console.log("Local MCP: " + installed.length + " configured AGY profiles discovered.");
   assert.ok(installed.some((worker) => worker.provider === "codex"));
   const rejected = await call("dispatch_task", { workspace: os.tmpdir(), stage: "review", brief: "Ignored test text." });
   assert.equal(rejected.isError, true);
+  assert.equal((await call("dispatch_task", { pool: "personal", stage: "review", mode: "workspace-write", brief: "Ignored." })).isError, true);
+  assert.equal((await call("dispatch_task", { stage: "review", brief: "Ignored." })).isError, true);
+  const availableWithoutProject = extract(await call("dispatch_task", {
+    pool: "company", stage: "review", mode: "advisory", worker: "missing-worker", brief: "Ignored.",
+  }));
+  assert.equal(availableWithoutProject.status, "unavailable");
+  const profile = installed.find((worker) => worker.provider === "codex" && worker.pool === "company");
+  assert.ok(profile);
+  const change = async (enabled, reservePercent) => {
+    const result = extract(await call("configure_worker", { worker: profile.id, enabled, reservePercent }));
+    const updated = result.workers.find(({ id }) => id === profile.id);
+    assert.deepEqual(updated.policy, { enabled, reservePercent });
+    return updated;
+  };
+  assert.equal((await change(false, 25)).availability, "paused");
+  await change(true, 0);
   const available = extract(await call("list_workers", { workspace: testProject }));
   assert.ok(available.workers.every((worker) => worker.provider !== "claude" || worker.modes.length === 0));
   if (live) {
@@ -159,5 +186,10 @@ try {
   if (fs.existsSync(testFile)) fs.unlinkSync(testFile);
   fs.rmdirSync(testProject);
   fs.unlinkSync(settings);
+  const policies = path.join(scratch, "profile-policies");
+  if (fs.existsSync(policies)) {
+    for (const file of fs.readdirSync(policies)) fs.unlinkSync(path.join(policies, file));
+    fs.rmdirSync(policies);
+  }
   fs.rmdirSync(scratch);
 }

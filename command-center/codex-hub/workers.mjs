@@ -10,7 +10,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { quotaWindows } from "./routing.mjs";
 
-const clientInfo = { name: "leonardo-codex-hub", version: "0.2.0" };
+const clientInfo = { name: "leonardo-codex-hub", version: "0.3.1" };
 const dispatchTimeout = 160_000;
 const compact = (values) => values.filter((item) => typeof item === "string" && item.trim()).join("\n\n").slice(0, 12_000);
 
@@ -91,14 +91,17 @@ function connectCodex(worker) {
 
 export async function getQuota(worker) {
   const rpc = connectCodex(worker);
+  let signedIn = null;
   try {
     await rpc.initialize();
     const account = await rpc.request("account/read", { refreshToken: false });
-    if (!account?.account) return { signedIn: false, windows: [] };
+    signedIn = Boolean(account?.account);
+    if (!signedIn) return { signedIn, windows: [] };
     const payload = await rpc.request("account/rateLimits/read");
-    return { signedIn: true, windows: quotaWindows(payload), source: "codex" };
+    return { signedIn, windows: quotaWindows(payload), source: "codex", checkedAt: Date.now(),
+      limitReached: Boolean((payload.rateLimitsByLimitId?.codex ?? payload.rateLimits)?.rateLimitReachedType) };
   } catch {
-    return { signedIn: null, windows: [] };
+    return { signedIn, windows: [] };
   } finally {
     await rpc.close();
   }

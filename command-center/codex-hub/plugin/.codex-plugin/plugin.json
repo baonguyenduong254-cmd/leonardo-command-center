@@ -1,13 +1,13 @@
 {
   "name": "leonardo-command-hub",
-  "version": "0.2.0",
-  "description": "Delegate work from Codex Desktop to the locally connected Leonardo Antigravity account pool.",
+  "version": "0.3.1",
+  "description": "Theo dõi hạn mức, đăng nhập hồ sơ và điều phối tác vụ trong chat cục bộ trên Windows.",
   "requires_local_executor": true,
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Leonardo Command Center",
-    "shortDescription": "Xem hồ sơ Antigravity và phân việc trong Codex.",
-    "defaultPrompt": ["Mở bảng Leonardo Command Center và hiển thị các hồ sơ đã cấu hình."]
+    "shortDescription": "Quản lý quota và điều phối hồ sơ Antigravity.",
+    "defaultPrompt": ["Mở Leonardo Command Center và hiển thị trạng thái đăng nhập, hạn mức của các hồ sơ."]
   }
 }

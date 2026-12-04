@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { randomUUID } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
 
@@ -11,6 +12,7 @@ const runtime = path.join(local, "LeonardoCodexHub", "command-hub-runtime");
 const packages = path.join(local, "LeonardoCodexHub", "packages");
 const zed = path.join(local, "Zed");
 export const settingsPath = process.env.LEONARDO_CODEX_HUB_SETTINGS || path.join(local, "LeonardoCodexDesktopHub", "projects.json");
+const policyRoot = path.join(path.dirname(settingsPath), "profile-policies");
 
 const catalog = [
   ["codex-business-1", "codex", "company"],
@@ -100,8 +102,39 @@ export function discover() {
     for (const key of [preset.instance, preset.home, preset.bin, "CODEX_HUB_DATA", "NODE_BIN"]) {
       if (typeof supplied[key] === "string") env[key] = supplied[key];
     }
-    return [{ id, provider, pool, command, script: expectedScript, bin, env }];
+    return [{ id, provider, pool, command, script: expectedScript, bin, env, directory: profileDirectory }];
   });
+}
+
+function profilePolicyPath(id) {
+  if (!catalog.some(([profileId]) => profileId === id)) throw new Error("Không tìm thấy hồ sơ này.");
+  return path.join(policyRoot, id + ".json");
+}
+
+export function readProfilePolicy(id) {
+  const file = profilePolicyPath(id);
+  try {
+    const { enabled, reservePercent } = readJson(file);
+    if (typeof enabled !== "boolean" || !Number.isInteger(reservePercent) || reservePercent < 0 || reservePercent > 99) {
+      throw new Error("Invalid policy");
+    }
+    return { enabled, reservePercent };
+  } catch (error) {
+    if (error.code === "ENOENT") return { enabled: true, reservePercent: 0 };
+    throw new Error("Không đọc được điều kiện giao việc của hồ sơ " + id + ".");
+  }
+}
+
+export function writeProfilePolicy(id, policy) {
+  const file = profilePolicyPath(id);
+  fs.mkdirSync(policyRoot, { recursive: true });
+  const temp = path.join(policyRoot, randomUUID() + ".tmp");
+  try {
+    fs.writeFileSync(temp, JSON.stringify(policy) + "\n", { flag: "wx" });
+    fs.renameSync(temp, file);
+  } finally {
+    fs.rmSync(temp, { force: true });
+  }
 }
 
 export function projectFor(candidate) {
@@ -121,12 +154,16 @@ export function projectFor(candidate) {
   return { root, pool: approved.pool, advisory };
 }
 
-export function readAdviserQuota(provider, now = Date.now()) {
+export function readAdviserQuota(worker, now = Date.now()) {
+  const { provider, directory } = worker;
   if (!["claude", "copilot"].includes(provider)) return undefined;
-  let cache;
-  try { cache = readJson(path.join(data, provider + "-usage-cache.json")); }
-  catch { return undefined; }
-  if (!Number.isFinite(cache.fetchedAt) || cache.fetchedAt > now || now - cache.fetchedAt > 90_000) return undefined;
+  const caches = [directory, data].flatMap((folder) => {
+    try { return [readJson(path.join(folder, provider + "-usage-cache.json"))]; }
+    catch { return []; }
+  });
+  const cache = caches.filter((entry) => Number.isFinite(entry?.fetchedAt) && entry.fetchedAt <= now)
+    .sort((a, b) => b.fetchedAt - a.fetchedAt)[0];
+  if (!cache) return undefined;
   const seconds = (date) => Number.isFinite(Date.parse(date)) ? Math.floor(Date.parse(date) / 1_000) : null;
   let windows;
   if (provider === "claude") {
@@ -146,5 +183,6 @@ export function readAdviserQuota(provider, now = Date.now()) {
       resetsAt: seconds(cache.data.quota_reset_date_utc ?? cache.data.quota_reset_date),
     }] : [];
   }
-  return { signedIn: null, windows: windows.filter((window) => window.resetsAt === null || window.resetsAt * 1_000 > now), source: "agy-cache" };
+  return { windows, source: "agy-cache", checkedAt: cache.fetchedAt,
+    stale: now - cache.fetchedAt > 90_000 || windows.some(({ resetsAt }) => resetsAt !== null && resetsAt * 1_000 <= now) };
 }
