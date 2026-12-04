@@ -10,7 +10,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { quotaWindows } from "./routing.mjs";
 
-const clientInfo = { name: "leonardo-codex-hub", version: "0.4.0" };
+const clientInfo = { name: "leonardo-codex-hub", version: "0.4.1" };
 const dispatchTimeout = 160_000;
 const compact = (values) => values.filter((item) => typeof item === "string" && item.trim()).join("\n\n").slice(0, 12_000);
 

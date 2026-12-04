@@ -3,31 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
   <title>Leonardo Command Center</title>
   <style>
     :root {
-      color-scheme: light dark;
+      color-scheme: dark;
       font: 14px/1.5 "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-      --canvas: light-dark(#f4f6f3, #151a17);
-      --surface: light-dark(#fff, #1c231f);
-      --soft: light-dark(#edf2ed, #252e29);
-      --hover: light-dark(#f2f6f2, #222c26);
-      --ink: light-dark(#16241c, #edf4ee);
-      --muted: light-dark(#516358, #adbbb1);
-      --line: light-dark(#d5ded6, #39483e);
-      --control-line: light-dark(#879b8d, #61766a);
-      --accent: light-dark(#12563f, #a9e4c3);
-      --accent-ink: light-dark(#fff, #13271d);
-      --accent-soft: light-dark(#e5f1e9, #2a4234);
-      --warning: light-dark(#804a15, #f4c28d);
-      --danger: light-dark(#973c36, #f8b1a7);
+      --canvas: #101013;
+      --surface: #19191e;
+      --soft: #242329;
+      --hover: #202026;
+      --ink: #f5f0e6;
+      --muted: #bdb7af;
+      --line: #3c393d;
+      --control-line: #827a70;
+      --accent: #e8be67;
+      --accent-ink: #211709;
+      --accent-soft: #392e1e;
+      --warning: #f1a587;
+      --danger: #ffada8;
       --radius: 12px;
       color: var(--ink);
       background: var(--canvas);
       accent-color: var(--accent);
     }
-    :root[data-theme="light"] { color-scheme: light; }
-    :root[data-theme="dark"] { color-scheme: dark; }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     ::selection { background: var(--accent-soft); color: var(--ink); }

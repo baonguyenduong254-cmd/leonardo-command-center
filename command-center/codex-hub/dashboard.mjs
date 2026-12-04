@@ -1,4 +1,4 @@
-import { App, applyDocumentTheme } from "@modelcontextprotocol/ext-apps";
+import { App } from "@modelcontextprotocol/ext-apps";
 
 const app = new App({ name: "Leonardo Command Center", version: "3.0.0" }, {});
 const byId = (id) => document.getElementById(id);
@@ -269,15 +269,10 @@ dispatchForm.addEventListener("submit", async (event) => {
   } finally { dispatchButton.disabled = false; }
 });
 
-function applyTheme(context) {
-  if (context?.theme) applyDocumentTheme(context.theme);
-}
-
 app.ontoolresult = (result) => {
   try { receive(dataFrom(result)); }
   catch (error) { report(error.message, true); }
 };
-app.onhostcontextchanged = applyTheme;
 refreshButton.addEventListener("click", refresh);
 fields.mode.addEventListener("change", updateWorkspace);
 search.addEventListener("input", () => { if (snapshot) render(); });
@@ -289,7 +284,6 @@ for (const button of statButtons) button.addEventListener("click", () => {
 
 try {
   await app.connect();
-  applyTheme(app.getHostContext());
   fields.brief.disabled = dispatchButton.disabled = refreshButton.disabled = false;
   if (!snapshot) await refresh();
 } catch {
