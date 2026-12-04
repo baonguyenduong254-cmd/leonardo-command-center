@@ -107,7 +107,7 @@ export function discover() {
 }
 
 function profilePolicyPath(id) {
-  if (!catalog.some(([profileId]) => profileId === id)) throw new Error("Không tìm thấy hồ sơ này.");
+  if (!catalog.some(([profileId]) => profileId === id)) throw new Error("This profile could not be found.");
   return path.join(policyRoot, id + ".json");
 }
 
@@ -121,7 +121,7 @@ export function readProfilePolicy(id) {
     return { enabled, reservePercent };
   } catch (error) {
     if (error.code === "ENOENT") return { enabled: true, reservePercent: 0 };
-    throw new Error("Không đọc được điều kiện giao việc của hồ sơ " + id + ".");
+    throw new Error(`Could not read dispatch settings for ${id}.`);
   }
 }
 

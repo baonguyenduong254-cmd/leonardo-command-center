@@ -132,6 +132,9 @@ try {
   const { contents: [view] } = await client.readResource({ uri });
   assert.equal(view.mimeType, "text/html;profile=mcp-app");
   assert.match(view.text, /<title>Leonardo Command Center<\/title>/);
+  assert.match(view.text, /<html lang="en">/);
+  assert.match(view.text, /Provider profiles/);
+  assert.match(view.text, /Send a task to chat/);
   assert.ok(!view.text.includes("/* DASHBOARD_SCRIPT */"));
   const call = async (name, args = {}) => client.callTool({ name, arguments: args }, undefined, { timeout: 220_000 });
   const extract = (reply) => JSON.parse(reply.content[0].text);

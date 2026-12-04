@@ -1,13 +1,13 @@
 {
   "name": "leonardo-command-hub",
-  "version": "0.3.1",
-  "description": "Theo dõi hạn mức, đăng nhập hồ sơ và điều phối tác vụ trong chat cục bộ trên Windows.",
+  "version": "0.4.0",
+  "description": "Manage provider sign-ins, monitor quota, and delegate tasks from local chats on Windows.",
   "requires_local_executor": true,
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Leonardo Command Center",
-    "shortDescription": "Quản lý quota và điều phối hồ sơ Antigravity.",
-    "defaultPrompt": ["Mở Leonardo Command Center và hiển thị trạng thái đăng nhập, hạn mức của các hồ sơ."]
+    "shortDescription": "Manage provider accounts, quotas, and task dispatch.",
+    "defaultPrompt": ["Open Leonardo Command Center and show account status and quota."]
   }
 }

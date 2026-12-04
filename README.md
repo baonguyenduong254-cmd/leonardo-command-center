@@ -6,7 +6,7 @@ Repo gồm mã nguồn, công cụ cài đặt và tài liệu. Bạn tự chọ
 
 ## Leonardo Command Center for Codex
 
-Plugin cho Codex Desktop giúp chia việc trong chat và giao cho các hồ sơ AGY đủ quyền và còn hạn mức. Mở [hướng dẫn cài cho Codex](command-center/codex-hub/README.md) để đăng ký dự án và nhóm tài khoản.
+The Codex Desktop plugin shows local provider accounts and quotas, and delegates tasks to eligible profiles. See the [English installation and usage guide](command-center/codex-hub/README.md) to set up account pools and project access.
 
 ## Leonardo Command Center for Antigravity
 

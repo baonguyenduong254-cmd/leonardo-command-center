@@ -43,7 +43,7 @@ const quote = (value) => "'" + value.replaceAll("'", "''") + "'";
 const encode = (script) => Buffer.from(script, "utf16le").toString("base64");
 
 export async function launchSignIn(worker) {
-  if (process.platform !== "win32") throw new Error("Cửa sổ đăng nhập yêu cầu Windows.");
+  if (process.platform !== "win32") throw new Error("The provider sign-in window requires Windows.");
   if ((activeSignIns.get(worker.id) ?? 0) > Date.now()) return false;
   activeSignIns.set(worker.id, Date.now() + 10_000);
 
@@ -65,6 +65,6 @@ export async function launchSignIn(worker) {
     return true;
   } catch {
     activeSignIns.delete(worker.id);
-    throw new Error("Không mở được cửa sổ đăng nhập của nhà cung cấp.");
+    throw new Error("Could not open the provider sign-in window. Try again or sign in from the provider’s CLI.");
   }
 }
